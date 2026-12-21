@@ -17,9 +17,27 @@ function updatePage() {
         // blur pictures
 
         const imgSelectors = [
-            'img[alt$="s profile"]',
-            ':has(> svg[id*="person"]) > img',
-            ':has(> svg[id*="company"]) > img'
+            // 'img[alt$="s profile"]',
+            // ':has(> svg[id*="person"]) > img',
+            // ':has(> svg[id*="company"]) > img'
+            // ,
+
+            'a[href*="/in/"] figure > img:not([src*="background"])',
+            'a[href*="/in/"] figure > svg[id^="person-"]:not([id*="medium"])',
+
+            'a[href*="/company/"] figure > img',
+            'a[href*="/company/"] figure > svg[id^="company-"]',
+
+            'a[href*="/school/"] figure > img',
+            'a[href*="/school/"] figure > svg[id^="school-"]',
+
+            'a[href*="/showcase/"] figure > img',
+            'a[href*="/showcase/"] figure > svg[id^="company-"]',
+            'a[href*="/showcase/"] figure > svg[id^="showcase-"]',
+
+            'section[aria-label="Primary content"] a[href*="/groups/"] figure > img',
+            'section[aria-label="Primary content"] a[href*="/groups/"] figure > svg[id^="group-"]',
+
         ];
         document.querySelectorAll(imgSelectors.join(':not([data-blurred="true"]), ')).forEach(img => {
             img.style.filter = 'blur(4px)';
@@ -29,29 +47,72 @@ function updatePage() {
         // replace text
         
         replaceText([
-            'a[href*="linkedin.com/in"] > div > div:nth-child(1):not(:has(div > svg)) span:first-child:not(:has(span)):not([class])',
-            ':has(> a[href*="linkedin.com/in"]) a[href*="linkedin.com/in"] > span > strong', // in posts
-            ':has(> figure > img[alt*="profile image"]) > div:nth-child(2) > div:nth-child(1) span:not([class])', // recommended for you
-            'a[href*="linkedin.com/in"] > div > div:nth-child(1) p > span > span:not([class])', // reply threads
-            'a[href*="linkedin.com/in"]:not(:has(button)) > div:has(> div figure) > div:nth-child(2) > div:nth-child(1) > p > span:not([class])', // mynetwork page
-            'div[popover] :has(> figure > svg[id*="person"]) > div:nth-child(2) > p:nth-child(1)', // popover self profile
+            // 'a[href*="linkedin.com/in"] > div > div:nth-child(1):not(:has(div > svg)) span:first-child:not(:has(span)):not([class])',
+            // ':has(> a[href*="linkedin.com/in"]) a[href*="linkedin.com/in"] > span > strong', // in posts
+            // ':has(> figure > img[alt*="profile image"]) > div:nth-child(2) > div:nth-child(1) span:not([class])', // recommended for you
+            // 'a[href*="linkedin.com/in"] > div > div:nth-child(1) p > span > span:not([class])', // reply threads
+            // 'a[href*="linkedin.com/in"]:not(:has(button)) > div:has(> div figure) > div:nth-child(2) > div:nth-child(1) > p > span:not([class])', // mynetwork page
+            // 'div[popover] :has(> figure > svg[id*="person"]) > div:nth-child(2) > p:nth-child(1)', // popover self profile
+            
+            'a[href*="/in/"] > div p.fcujx0',
+            'a[href*="/in/"] > div p.fcujsa',
+            'a[href*="/in/"] > div p.fcujxy',
+            'a[href*="/in/"] > p.fcujx0',
+
         ], "Someone");
         replaceText([
-            'a[href*="linkedin.com/company"] strong',
-            'a[href*="linkedin.com/company"] div p span',
-            ':has(> figure > img[alt*="profile image"]) > div:nth-child(2) span:not([class]) > strong', // recommended for you
-            ':has(> figure > svg[id*="company"]) > div:nth-child(2) span:not([class])', // mynetwork page
-            ':has(> figure > svg[id*="company"]) > p:nth-child(2)', // home page self profile
+            // 'a[href*="linkedin.com/company"] strong',
+            // 'a[href*="linkedin.com/company"] div p span',
+            // ':has(> figure > img[alt*="profile image"]) > div:nth-child(2) span:not([class]) > strong', // recommended for you
+            // ':has(> figure > svg[id*="company"]) > div:nth-child(2) span:not([class])', // mynetwork page
+            // ':has(> figure > svg[id*="company"]) > p:nth-child(2)', // home page self profile
+            
+            // 'a[href\*="/company/"] p.fcujx0 span',
+            // 'a[href\*="/company/"] strong',
+            // 'a[href\*="/school/"] p.fcujx0 span',
+            // 'a[href\*="/school/"] strong',
+            // 'a[href\*="/showcase/"] p.fcujx0 span',
+            // 'a[href\*="/showcase/"] span',
+            // 'a[aria-label\*="View company:"] strong',
+
+            'a[href*="/company/"] > strong',
+            'a[href*="/company/"] > div p.fcujx0',
+            'a[href*="/school/"] > strong',
+            'a[href*="/school/"] > div p.fcujx0',
+            'a[href*="/showcase/"] > div p.fcujsa',
+            'a[href*="/showcase/"] > span',
+
         ], "Somewhere");
         replaceText([
-            ':has(a[href*="linkedin.com/in"]):not(:has(button)) > div:nth-child(2) > p > span', // post and reposted
-            'a[href*="linkedin.com/in"]:not(:has(button)) > div:not(:has(figure)) > div:nth-child(2) span:not([class])',
-            ':has(> figure > img[alt*="profile image"]) > div:nth-child(2) > div:nth-child(2) span:not([class])', // recommended for you
-            'a[href*="linkedin.com/in"]:not(:has(button)) > div:has(> div figure) > div:nth-child(2) > div:nth-child(2) > p > span:not([class])', // mynetwork page
-            'div[popover] :has(> figure > svg[id*="person"]) > div:nth-child(2) > p:nth-child(2)', // popover self profile
+            // ':has(a[href*="linkedin.com/in"]):not(:has(button)) > div:nth-child(2) > p > span', // post and reposted
+            // 'a[href*="linkedin.com/in"]:not(:has(button)) > div:not(:has(figure)) > div:nth-child(2) span:not([class])',
+            // ':has(> figure > img[alt*="profile image"]) > div:nth-child(2) > div:nth-child(2) span:not([class])', // recommended for you
+            // 'a[href*="linkedin.com/in"]:not(:has(button)) > div:has(> div figure) > div:nth-child(2) > div:nth-child(2) > p > span:not([class])', // mynetwork page
+            // 'div[popover] :has(> figure > svg[id*="person"]) > div:nth-child(2) > p:nth-child(2)', // popover self profile
+
+            // 'a[href\*="/in/"] p.fcujxv span',
+            // 'a[href\*="/in/"] p.fcujxv',
+            // 'div.fcujrj p.fcujxv span',
+            // 'div.fcujrj p.fcujxv',
+            // 'a[href\*="/in/"] div.fcujrn:not(:first-child) p.fcujxt span',
+
+            'a[href*="/in/"] div.fcuewa > p.fcujxv',
+            'a[href*="/in/"] div.fcuewa > p.fcujxt',
+            'a[href*="/in/"] div.fcuexg > p.fcujxv',
+            'a[href*="/in/"] div.fcuexg > p.fcujxt',
+
         ], "Someone at Somewhere");
         replaceText([
-            'a[href*="linkedin.com/groups"] > div p > span:not([class]):not(:has(child))'
+            // 'a[href*="linkedin.com/groups"] > div p > span:not([class]):not(:has(child))'
+            
+            // 'a[href\*="/groups/"] p.fcujx0 span',
+            // 'a[href\*="/groups/"] strong'
+
+            'section[aria-label="Primary content"] a[href*="/groups/"] > div p.fcujx0',
+            'section[aria-label="Primary content"] a[href*="/groups/"] > div p.fcujsa',
+            'section[aria-label="Primary content"] a[href*="/groups/"] > strong',
+            'div[role="group"] a[href*="/groups/"] > div p.fcujx0'
+        
         ], "Some Group of People");
         replaceText([
             ':has(> svg[id*="premium-chip"]) span',  // premium
