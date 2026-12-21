@@ -1,24 +1,41 @@
-const toggle = document.getElementById('blurToggle');
+document.addEventListener('DOMContentLoaded', () => {
+    const toggle = document.getElementById('mainSwitch');
+    const label = document.getElementById('switchLabel');
 
-chrome.storage.local.get(['blurEnabled'], (result) => {
-    toggle.checked = result.blurEnabled || false;
+    // Load the saved state when opening the popup
+    chrome.storage.local.get(['isEnabled'], (result) => {
+        const ena = result.isEnabled || false;
+
+        toggle.checked = !ena;
+        updateSwitchLabel(toggle.checked);  // update label
+        // chrome.runtime.sendMessage({ action: "updateIcon", isEnabled: ena });  // update icon
+    });
+
+    // Listen for the toggle change
+    toggle.addEventListener('change', () => {
+        const ena = !toggle.checked;
+
+        chrome.storage.local.set({ isEnabled: ena });  // save state
+
+        updateSwitchLabel(toggle.checked);  // update label
+        // chrome.runtime.sendMessage({ action: "updateIcon", isEnabled: ena });  // update icon
+    });
+
+    sImg = document.getElementById('sessionImg');
+    sText = document.getElementById('sessionText');
+    lImg = document.getElementById('lifetimeImg');
+    lText = document.getElementById('lifetimeText');
 });
 
-toggle.addEventListener('change', () => {
-    chrome.storage.local.set({ blurEnabled: toggle.checked });
-});
+function updateSwitchLabel(on) {
+    switchLabel.innerHTML = on ? 'Linked In' : 'Linked Out';
+}
 
-document.getElementById('resetStats').addEventListener('click', () => {
-    chrome.storage.local.set({ lifetimeStats: { imgs: 0, texts: 0 } });
-});
+let sImg, sText, lImg, lText;
 
+// Function to fetch and display stats directly from Chrome's database
 function displayStats() {
     chrome.storage.local.get(['sessionImg', 'sessionText', 'lifetimeStats'], (res) => {
-        const sImg = document.getElementById('sessionImg');
-        const sText = document.getElementById('sessionText');
-        const lImg = document.getElementById('lifetimeImg');
-        const lText = document.getElementById('lifetimeText');
-
         if (sImg) sImg.textContent = res.sessionImg || 0;
         if (sText) sText.textContent = res.sessionText || 0;
         if (lImg) lImg.textContent = res.lifetimeStats?.imgs || 0;
@@ -26,10 +43,16 @@ function displayStats() {
     });
 }
 
+// 1. Initial call to load stats the millisecond the popup opens
 displayStats();
 
+// 2. The Better Approach: Listen for actual data changes
 chrome.storage.onChanged.addListener((changes, areaName) => {
-    if (areaName === 'local' && (changes.sessionImg || changes.sessionText || changes.lifetimeStats)) {
-        displayStats();
+    // Check if the change happened in local storage
+    if (areaName === 'local') {
+        // Only re-render the UI if our specific stat numbers changed
+        if (changes.sessionImg || changes.sessionText || changes.lifetimeStats) {
+            displayStats();
+        }
     }
 });

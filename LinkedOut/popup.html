@@ -2,41 +2,106 @@
 <html>
 <head>
   <style>
-    body { width: 220px; padding: 15px; font-family: sans-serif; }
-    .switch-container { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; }
-    .switch { position: relative; display: inline-block; width: 40px; height: 20px; }
-    .switch input { opacity: 0; width: 0; height: 0; }
-    .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 20px; }
-    .slider:before { position: absolute; content: ""; height: 14px; width: 14px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
-    input:checked + .slider { background-color: #0a66c2; }
-    input:checked + .slider:before { transform: translateX(20px); }
-    .stats-container { font-size: 13px; color: #333; border-top: 1px solid #eee; padding-top: 10px; }
-    .stat-row { display: flex; justify-content: space-between; margin-bottom: 4px; }
-    .section-title { font-weight: bold; margin: 8px 0 4px 0; color: #0a66c2; }
-    button { width: 100%; margin-top: 10px; padding: 6px; cursor: pointer; }
+    body {
+      width: 200px;
+      padding: 15px;
+      font-family: sans-serif;
+    }
+
+    .switch-container {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Simple switch styling */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 40px;
+      height: 20px;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: #ccc;
+      transition: .4s;
+      border-radius: 20px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 14px;
+      width: 14px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: .4s;
+      border-radius: 50%;
+    }
+
+    input:checked+.slider {
+      background-color: #0a66c2;
+    }
+
+    input:checked+.slider:before {
+      transform: translateX(20px);
+    }
+
+    .stats h4 {
+      margin: 1.5em auto 0.5em auto;
+    }
+
+    .stats strong {
+      float: right;
+    }
+
+    hr {
+      margin: 1em auto;
+    }
+
+    a {
+      text-decoration: none;
+      color: #0072B1;
+    }
   </style>
 </head>
+
 <body>
-  <div class="switch-container">
+  <div id="switch" class="switch-container">
     <label class="switch">
-      <input type="checkbox" id="blurToggle">
+      <input type="checkbox" id="mainSwitch" value="true" checked="">
       <span class="slider"></span>
     </label>
-    <span>Blur Profiles</span>
+    <span id="switchLabel">Linked In</span>
   </div>
-
-  <div class="stats-container">
-    <div class="section-title">Current Session</div>
-    <div class="stat-row">Images Blurred: <span id="sessionImg">0</span></div>
-    <div class="stat-row">Text Hidden: <span id="sessionText">0</span></div>
-
-    <div class="section-title">All-Time Total</div>
-    <div class="stat-row">Images Blurred: <span id="lifetimeImg">0</span></div>
-    <div class="stat-row">Text Hidden: <span id="lifetimeText">0</span></div>
-
-    <button id="resetStats">Reset All-Time Stats</button>
+  <div class="stats" style="margin-top: 15px; font-size: 12px; color: #555;">
+    <h4>Current Page</h4>
+    <div>Unlinked Faces <strong id="sessionImg">0</strong></div>
+    <div>Unlinked Names <strong id="sessionText">0</strong></div>
+    <h4>Lifetime</h4>
+    <div>Unlinked Faces <strong id="lifetimeImg">1299</strong></div>
+    <div>Unlinked Names <strong id="lifetimeText">1493</strong></div>
   </div>
-
   <script src="popup.js"></script>
+
+  <hr>
+
+  <span>link with me <a href="https://www.instagram.com/enddle.work" target="_blank">@enddle.work</a></span>
+
+
 </body>
+
 </html>
