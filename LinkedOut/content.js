@@ -17,27 +17,16 @@ function updatePage() {
         // blur pictures
 
         const imgSelectors = [
-            // 'img[alt$="s profile"]',
-            // ':has(> svg[id*="person"]) > img',
-            // ':has(> svg[id*="company"]) > img'
-            // ,
+            'img[src*="profile"]:not([src*="background"])',
+            'img[src*="company"]:not([src*="background"])',
+            'img[src*="group"]',
+            // 'svg[id^="person-accent"] + img',
+            // 'svg[id^="company-accent"] + img',  // removed to unblur game icons
+            // 'svg[id^="school-accent"] + img',
 
-            'a[href*="/in/"] figure > img:not([src*="background"])',
-            'a[href*="/in/"] figure > svg[id^="person-"]:not([id*="medium"])',
-
-            'a[href*="/company/"] figure > img',
-            'a[href*="/company/"] figure > svg[id^="company-"]',
-
-            'a[href*="/school/"] figure > img',
-            'a[href*="/school/"] figure > svg[id^="school-"]',
-
-            'a[href*="/showcase/"] figure > img',
-            'a[href*="/showcase/"] figure > svg[id^="company-"]',
-            'a[href*="/showcase/"] figure > svg[id^="showcase-"]',
-
-            'section[aria-label="Primary content"] a[href*="/groups/"] figure > img',
-            'section[aria-label="Primary content"] a[href*="/groups/"] figure > svg[id^="group-"]',
-
+            // 'img[class*=EntityPhoto-circle]',  //
+            // '#meMenuV2WideComponentRef figure.fcuaex svg[id^="person-"] + img',  // menu bar: small profile pic
+            // 'a[href*="/in/"] figure > img[src*="profile"]',  // (Search page)
         ];
         document.querySelectorAll(imgSelectors.join(':not([data-blurred="true"]), ')).forEach(img => {
             img.style.filter = 'blur(4px)';
@@ -47,73 +36,118 @@ function updatePage() {
         // replace text
         
         replaceText([
-            // 'a[href*="linkedin.com/in"] > div > div:nth-child(1):not(:has(div > svg)) span:first-child:not(:has(span)):not([class])',
-            // ':has(> a[href*="linkedin.com/in"]) a[href*="linkedin.com/in"] > span > strong', // in posts
-            // ':has(> figure > img[alt*="profile image"]) > div:nth-child(2) > div:nth-child(1) span:not([class])', // recommended for you
-            // 'a[href*="linkedin.com/in"] > div > div:nth-child(1) p > span > span:not([class])', // reply threads
-            // 'a[href*="linkedin.com/in"]:not(:has(button)) > div:has(> div figure) > div:nth-child(2) > div:nth-child(1) > p > span:not([class])', // mynetwork page
-            // 'div[popover] :has(> figure > svg[id*="person"]) > div:nth-child(2) > p:nth-child(1)', // popover self profile
-            
-            'a[href*="/in/"] > div p.fcujx0',
-            'a[href*="/in/"] > div p.fcujsa',
-            'a[href*="/in/"] > div p.fcujxy',
-            'a[href*="/in/"] > p.fcujx0',
-
+            'div[popover] figure:has(> img[src*=profile]) + div > div:nth-child(1) p span:has(span)',  // Popover: first line after profile pic // removing svg as well
+            '#feedIdentityModuleComponentRef a[href*="/in/"] + div a:nth-child(1) > div > :nth-child(1) p',  // Feed: my profile card: name
+            'a[href*="/in/"]:not(:has(figure)) p[style] span',  // (Feed: post) posting user name
+            '[aria-label^=View][aria-label*=profile] > strong',  // (Feed: post / repost) mentioning names
+            '[data-testid*="FeedType_MAIN_FEED_"] a[href*="/in/"] > div > div:nth-child(1) p > span:not([class]',  // Feed: post reply threads user
         ], "Someone");
         replaceText([
-            // 'a[href*="linkedin.com/company"] strong',
-            // 'a[href*="linkedin.com/company"] div p span',
-            // ':has(> figure > img[alt*="profile image"]) > div:nth-child(2) span:not([class]) > strong', // recommended for you
-            // ':has(> figure > svg[id*="company"]) > div:nth-child(2) span:not([class])', // mynetwork page
-            // ':has(> figure > svg[id*="company"]) > p:nth-child(2)', // home page self profile
-            
-            // 'a[href\*="/company/"] p.fcujx0 span',
-            // 'a[href\*="/company/"] strong',
-            // 'a[href\*="/school/"] p.fcujx0 span',
-            // 'a[href\*="/school/"] strong',
-            // 'a[href\*="/showcase/"] p.fcujx0 span',
-            // 'a[href\*="/showcase/"] span',
-            // 'a[aria-label\*="View company:"] strong',
+            'div[aria-label$=" profile picture"] + div > div:nth-child(1) p',  // (Network) first line below a profile pic
+            'div[aria-label$=" open to work"] + div > div:nth-child(1) p',  // (Network) first line below a profile pic
+            '[componentkey*="FeedType_MAIN_FEED_"] a[href*="/in/"] div:has(> div > figure > img[alt*=profile]) + div > :nth-child(1) p > span',  // Feed: recommended: first line on the right of a profile pic
+            '[role="toolbar"] figure + div > p',  // Profile toolbar name
+            // '[data-floating-ui-portal] p:not(:has(*)):first-child[componentkey]',  // Floating Card: name
+            '[data-floating-ui-portal] figure:has(img[src*=photo]) + div p[componentkey]',  // Floating Card: name
+            '[data-floating-ui-portal] a[href*="/search/"] strong',  // Floating Card: mutual connection names
+        ], "Someone");
+        replaceText([
+            '.discover-person-follow-card__name',  // Discover-hub: people card: name
+            'div[componentkey*=Topcard] div > h2',  // Profile: top card: name
+            'div[componentkey*=Topcard] a[href*="/search/results/people/"] strong',  // Profile: top card: link to search mutual connections
+            'figure:has(svg[id^="person-accent"]) + div p[style] > span',  // (Profile) next to people
+            'a[href*="/in/"] figure:has(img[src*="profile"]) + div > p[style] > span[role=link]',  // (Search page)
+            'div[data-sdui-screen$="SearchResultsPeople"] ul + div span span[role=link]:not(:last-child)',  // Search page: mutual connection names
+            '#ConnectionsPage_ConnectionsListHeader + div a[href*="/in/"] > div > p',  // Connection page: name
+        ], "Someone");
 
-            'a[href*="/company/"] > strong',
-            'a[href*="/company/"] > div p.fcujx0',
-            'a[href*="/school/"] > strong',
-            'a[href*="/school/"] > div p.fcujx0',
-            'a[href*="/showcase/"] > div p.fcujsa',
-            'a[href*="/showcase/"] > span',
 
+        replaceText([
+            'div:has(> div > figure > img[alt*=profile]) + div:has([aria-label="Trending"]) > :nth-child(3) p span',  // third line on the right of a profile pic with a trending icon
+            '.discover-entity-type-card__container-bottom:not(:has(img[class*=EntityPhoto-circle])) p.member-insights__reason',  // Discover-hub: people card: with no profile pic
+        ], "Someone famous you want to know");
+        replaceText([
+            'div:has(> div > figure > img[alt*=profile]) + div:not(:has([aria-label="Trending"])) > :nth-child(3) p span',  // third line on the right of a profile pic without trending icon
+            'a:has(div[aria-label$=" profile picture"]) + div figure:has(img[src*=profile]) + div p span',  // Network: people card: mutual connection
+            '.discover-entity-type-card__container-bottom:has(img[class*=EntityPhoto-circle]) p.member-insights__reason',  // Discover-hub: people card: with profile pic
+        ], "Someone you know know them");
+        replaceText([
+            'div[data-sdui-screen$="SearchResultsPeople"] ul + div > p span span[role=link]:last-child',  // Search page: mutual connections
+            'div[data-sdui-screen$="SearchResultsPeople"] ul + div > div:nth-child(1) span span[role=link]:last-child',  // Search page: mutual connections
+        ], "others you know know them");
+        replaceText([
+            'div[data-sdui-screen$="SearchResultsPeople"] ul + div > div:nth-child(2) span span[role=link]:last-child',  // Search page: followers
+        ], "many followers");
+        replaceText([
+            '[componentkey*="PreviewContent"] div > div > figure + p',  // Floating Card: connections
+        ], "Some connections with you");
+
+
+        replaceText([
+            '#feedIdentityModuleComponentRef div > div > a[href*="/in/"] + div a:nth-child(1) > div > p:nth-child(3)',  // Feed: my profile card: location
+            'figure:has(img[src*=company]) + p',  // (Feed: my profile card) p after a company pic
+            '[aria-label^="View company: "] > strong',  // (Feed: post / repost) mentioning company / school
+            'a[href*="/school/"] p[style] span',  // (Feed: promotion) school name in a link
+            'a[href*="/company/"] p[style] span',  // (Feed: promotion) company name in a link
+            'a[href*="/showcase/"] p[style] span',  // (Feed: promotion) showcase name in a link
+            'a:has(div[aria-label$=" profile picture"]) + div figure:has(img[src*=company]) + div p span',  // Network: people card: company
+            '.discover-company-card__name',  // Discover-hub
         ], "Somewhere");
         replaceText([
-            // ':has(a[href*="linkedin.com/in"]):not(:has(button)) > div:nth-child(2) > p > span', // post and reposted
-            // 'a[href*="linkedin.com/in"]:not(:has(button)) > div:not(:has(figure)) > div:nth-child(2) span:not([class])',
-            // ':has(> figure > img[alt*="profile image"]) > div:nth-child(2) > div:nth-child(2) span:not([class])', // recommended for you
-            // 'a[href*="linkedin.com/in"]:not(:has(button)) > div:has(> div figure) > div:nth-child(2) > div:nth-child(2) > p > span:not([class])', // mynetwork page
-            // 'div[popover] :has(> figure > svg[id*="person"]) > div:nth-child(2) > p:nth-child(2)', // popover self profile
+            'div[componentkey*=Topcard] p:has(+ p + p[style])',  // Profile: top card: location
+            'figure:has(svg[id^="school-accent"]) + div p[style] > span',  // (Profile) next to school
+            'figure:has(svg[id^="company-accent"]) + div p[style] > span',  // (Profile) next to company
+            'figure:has(svg[id^="company-accent"]) + div p > span:has(span) span:not([class])',  // (Profile: following) next to company
+            'a[href*="/school/"] p[style]:not(:has(*))',  // (Feed: promotion) school name in a link
+            'a[href*="/in/"] figure:has(img[src*="profile"]) + div > p[style] + div + div p > span',  // (Search page) location
+            '[data-floating-ui-portal] figure:has(img[src*=company]) + div > a > p',  // Floating Card company
+        ], "Somewhere");
+        replaceText([
+            '[data-floating-ui-portal] figure:has(img[src*=company]) + div > div > p > span',  // Floating Card company slogan
+        ], "Some Slogan.");
 
-            // 'a[href\*="/in/"] p.fcujxv span',
-            // 'a[href\*="/in/"] p.fcujxv',
-            // 'div.fcujrj p.fcujxv span',
-            // 'div.fcujrj p.fcujxv',
-            // 'a[href\*="/in/"] div.fcujrn:not(:first-child) p.fcujxt span',
 
-            'a[href*="/in/"] div.fcuewa > p.fcujxv',
-            'a[href*="/in/"] div.fcuewa > p.fcujxt',
-            'a[href*="/in/"] div.fcuexg > p.fcujxv',
-            'a[href*="/in/"] div.fcuexg > p.fcujxt',
+        replaceText([
+            '.member-insights__reason'  // Discover-hub
+        ], "Some connection");
+        replaceText([
+            'div[id$=Highlights] a[href*="/company/"] div > p[style]'  // Profile: highlight card: company
+        ], "You both been Somewhere");
+        replaceText([
+            'div[id$=Highlights] a[href*="/company/"] div > p:not([style])'  // Profile: highlight card: company 2nd line
+        ], "They been Somewhere different than you do");
+        replaceText([
+            '[aria-label*="group"] > strong',  // (Feed: post / repost) mentioning group
+            'a[href*="/group/"] p[style] span',  // (Feed: promotion)
 
+            '.groups-listing ul li a[href*="/groups/"]',  // Groups page
+            '.groups-listing__recommendations a[href*="/groups/"] [type=square] + div > div:nth-child(1)',  // Groups page: recommended
+        ], "Some Group of People");
+        replaceText([
+            '.groups-listing ul li div:has(> a[href*="/groups/"]) + div',  // Groups page: members count
+            '.groups-listing__recommendations a[href*="/groups/"] [type=square] + div > div:nth-child(2)',  // Groups page: recommended
+        ], "many members");
+        replaceText([
+            '#feedIdentityModuleComponentRef div > div > a[href*="/in/"] + div a:nth-child(1) > div > :nth-child(2) p',  // Feed: my profile card: title
+            'section[aria-label*=Primary] a[href*="/in/"] + p + a[href*="/in/"] div p span',  // Feed: post: second linked text
+            '[componentkey*="FeedType_MAIN_FEED_"] a[href*="/in/"] div:has(> div > figure > img[alt*=profile]) + div > :nth-child(2) p',  // Feed: recommended: second line on the right of a profile pic
+            'div[popover] figure:has(> img[src*=profile]) + div > div:nth-child(2) p span',  // Popover: second line after profile pic
+            'div[aria-label$=" profile picture"] + div > div:nth-child(2) p span',  // (Network) first line below a profile pic
+            'div[aria-label$=" open to work"] + div > div:nth-child(2) p span',  // (Network) first line below a profile pic
+            'span.discover-person-follow-card__occupation',  // Discover-hub: people card: title
+            '[data-floating-ui-portal] div:has(figure img[src*=photo]) + div > div > p',  // Floating Card position
         ], "Someone at Somewhere");
         replaceText([
-            // 'a[href*="linkedin.com/groups"] > div p > span:not([class]):not(:has(child))'
-            
-            // 'a[href\*="/groups/"] p.fcujx0 span',
-            // 'a[href\*="/groups/"] strong'
-
-            'section[aria-label="Primary content"] a[href*="/groups/"] > div p.fcujx0',
-            'section[aria-label="Primary content"] a[href*="/groups/"] > div p.fcujsa',
-            'section[aria-label="Primary content"] a[href*="/groups/"] > strong',
-            'div[role="group"] a[href*="/groups/"] > div p.fcujx0'
-        
-        ], "Some Group of People");
+            'div[componentkey*=Topcard] div:has(> div > div > h2) + p',  // Profile: top card: occupation
+            'div[componentkey*=Topcard] div:has(> div > div > a[componentkey^="ProfileVerification"]) + p',  // Profile: top card verified: occupation
+            'figure:has(svg[id^="person-accent"]) + div > div:has(p[style]) + div p > span',  // (Profile) next to person
+            'a[href*="/in/"] figure:has(img[src*="profile"]) + div > p[style] + div p > span',  // (Search page)
+            '#ConnectionsPage_ConnectionsListHeader + div a[href*="/in/"] > div > p + div > p',  // Connection page: position
+            '[role="toolbar"] figure + div p > span',  // Profile toolbar position
+        ], "Someone at Somewhere");
+        replaceText([
+            '#ConnectionsPage_ConnectionsListHeader + div a[href*="/in/"] + p',  // Connection page: connection time
+        ], "Connected some time ago");
         replaceText([
             ':has(> svg[id*="premium-chip"]) span',  // premium
             ':has(> svg[id*="premium-chip"]) div p', // premium
@@ -140,33 +174,36 @@ function updatePage() {
 
         // premuim popup window
 
-        const popup = document.querySelector('[data-testid=dialog-content]:has(svg[id*=check])');
+        const popup = document.querySelector('[data-sdui-screen$="PremiumUpsellModal"]');
         if (popup) {
-            popup.querySelectorAll('svg path:not([data-replaced])').forEach(el => {
-                el.setAttribute('fill', '#0072B1');
-                el.setAttribute('data-replaced', 'true');
+            document.querySelectorAll('[data-sdui-screen$="PremiumUpsellModal"] svg path:not([data-replaced])').forEach(path => {
+                path.setAttribute('fill', '#0072B1');
+                path.setAttribute('data-replaced', 'true');
             });
+
+            if (popup.getAttribute('data-replaced')) return;
+
+            popup.querySelector('h1').textContent = 'Link with people you know';
+            popup.querySelector('figure + figure img[src$=".svg"]').style.cssText = 'display: none;';
+            popup.querySelector('div + p:has(+ p)').textContent = 'Unpremiumed';
+            popup.querySelector('div + p + p').textContent = 'Free';
+            popup.querySelector('div + p + p').style.cssText += 'color: #0072B1;';
             let i = 0;
             const texts = [
-                "Hey, time to link back in",
                 "See and remember people's name",
                 "Familiar with their faces before meeting them in person",
-                "Get to know some companies",
                 "Connect with people you already know",
                 "Almost everyone else on LinkedIn is linked in",
-                "Unlimited time for free until changed. Ads are included. No promise on not getting scammed."
             ];
-            popup.querySelectorAll('p:not([data-replaced])').forEach(el => {
+            popup.querySelectorAll('[role="listitem"] p:first-child').forEach(el => {
                 el.textContent = texts[i];
-                el.setAttribute('data-replaced', 'true');
                 i++;
             });
-            const btn = popup.querySelector('a:not([data-replaced])');
-            if (btn) {
-                btn.querySelector(':scope > span').style.cssText = 'background-color: #0072B1; color: white;';
-                btn.querySelector(':scope > span > span').textContent = 'Link Back In for $0';
-                btn.setAttribute('data-replaced', 'true');
-            }
+            popup.querySelector('a > span').style.cssText = 'background-color: #0072B1; color: white;';
+            popup.querySelector('a span > span').textContent = 'Link Back In for $0';
+            popup.querySelector('a + div span').textContent = 'Unlimited time for free until changed. Ads are included. No promise on not getting scammed.';
+
+            popup.setAttribute('data-replaced', true);
         }
 
         if (clonedCard) clonedCard.style.display = "none";
