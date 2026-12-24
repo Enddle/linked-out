@@ -11,7 +11,7 @@ function isValidContext() {
 }
 
 function updatePage() {
-
+    const start = performance.now();
     if (isEnabled) {
         
         // blur pictures
@@ -20,15 +20,9 @@ function updatePage() {
             'img[src*="profile"]:not([src*="background"])',
             'img[src*="company"]:not([src*="background"])',
             'img[src*="group"]',
-            // 'svg[id^="person-accent"] + img',
-            // 'svg[id^="company-accent"] + img',  // removed to unblur game icons
-            // 'svg[id^="school-accent"] + img',
-
-            // 'img[class*=EntityPhoto-circle]',  //
-            // '#meMenuV2WideComponentRef figure.fcuaex svg[id^="person-"] + img',  // menu bar: small profile pic
-            // 'a[href*="/in/"] figure > img[src*="profile"]',  // (Search page)
         ];
-        document.querySelectorAll(imgSelectors.join(':not([data-blurred="true"]), ')).forEach(img => {
+        const imgFiltered = imgSelectors.map(s => `${s}:not([data-blurred="true"])`).join(', ');
+        document.querySelectorAll(imgFiltered).forEach(img => {
             img.style.filter = 'blur(4px)';
             img.setAttribute('data-blurred', 'true');
         });
@@ -37,10 +31,10 @@ function updatePage() {
         
         replaceText([
             'div[popover] figure:has(> img[src*=profile]) + div > div:nth-child(1) p span:has(span)',  // Popover: first line after profile pic // removing svg as well
-            '#feedIdentityModuleComponentRef a[href*="/in/"] + div a:nth-child(1) > div > :nth-child(1) p',  // Feed: my profile card: name
+            'a[href*="/in/"] + div a:nth-child(1) > div > :nth-child(1) p',  // (Feed / Notification page) my profile card: name
             'a[href*="/in/"]:not(:has(figure)) p[style] span',  // (Feed: post) posting user name
             '[aria-label^=View][aria-label*=profile] > strong',  // (Feed: post / repost) mentioning names
-            '[data-testid*="FeedType_MAIN_FEED_"] a[href*="/in/"] > div > div:nth-child(1) p > span:not([class]',  // Feed: post reply threads user
+            '[data-testid*="FeedType_MAIN_FEED_"] a[href*="/in/"] > div > div:nth-child(1) p > span:not([class])',  // Feed: post reply threads user
         ], "Someone");
         replaceText([
             'div[aria-label$=" profile picture"] + div > div:nth-child(1) p',  // (Network) first line below a profile pic
@@ -84,7 +78,7 @@ function updatePage() {
 
 
         replaceText([
-            '#feedIdentityModuleComponentRef div > div > a[href*="/in/"] + div a:nth-child(1) > div > p:nth-child(3)',  // Feed: my profile card: location
+            'div > div > a[href*="/in/"] + div a:nth-child(1) > div > p:nth-child(3)',  // Feed: my profile card: location
             'figure:has(img[src*=company]) + p',  // (Feed: my profile card) p after a company pic
             '[aria-label^="View company: "] > strong',  // (Feed: post / repost) mentioning company / school
             'a[href*="/school/"] p[style] span',  // (Feed: promotion) school name in a link
@@ -102,11 +96,11 @@ function updatePage() {
             'a[href*="/in/"] figure:has(img[src*="profile"]) + div > p[style] + div + div p > span',  // (Search page) location
             '[data-floating-ui-portal] figure:has(img[src*=company]) + div > a > p',  // Floating Card company
         ], "Somewhere");
+
+
         replaceText([
             '[data-floating-ui-portal] figure:has(img[src*=company]) + div > div > p > span',  // Floating Card company slogan
         ], "Some Slogan.");
-
-
         replaceText([
             '.member-insights__reason'  // Discover-hub
         ], "Some connection");
@@ -128,7 +122,7 @@ function updatePage() {
             '.groups-listing__recommendations a[href*="/groups/"] [type=square] + div > div:nth-child(2)',  // Groups page: recommended
         ], "many members");
         replaceText([
-            '#feedIdentityModuleComponentRef div > div > a[href*="/in/"] + div a:nth-child(1) > div > :nth-child(2) p',  // Feed: my profile card: title
+            'div > div > a[href*="/in/"] + div a:nth-child(1) > div > :nth-child(2) p',  // Feed: my profile card: title
             'section[aria-label*=Primary] a[href*="/in/"] + p + a[href*="/in/"] div p span',  // Feed: post: second linked text
             '[componentkey*="FeedType_MAIN_FEED_"] a[href*="/in/"] div:has(> div > figure > img[alt*=profile]) + div > :nth-child(2) p',  // Feed: recommended: second line on the right of a profile pic
             'div[popover] figure:has(> img[src*=profile]) + div > div:nth-child(2) p span',  // Popover: second line after profile pic
@@ -149,16 +143,17 @@ function updatePage() {
             '#ConnectionsPage_ConnectionsListHeader + div a[href*="/in/"] + p',  // Connection page: connection time
         ], "Connected some time ago");
         replaceText([
-            ':has(> svg[id*="premium-chip"]) span',  // premium
-            ':has(> svg[id*="premium-chip"]) div p', // premium
+            'svg[id*="premium-chip"] + span',  // premium
+            'svg[id*="premium-chip"] + div p', // premium
+            'svg[id*="premium-chip"] + p', // premium
         ], "Try Link Back In");
         replaceText([
-            ':has(> div > div > svg[id*="premium-chip"]) > p', // premium intro
+            'p:has(+ div > div > svg[id*="premium-chip"])', // premium intro
         ], "Access people's names and profile pictures");
 
         // change premium icon
 
-        const pathSelector = 'svg[id*="premium-chip"] > path:not([data-fill])';
+        const pathSelector = 'svg[id*="premium-chip"] > path[fill]:not([data-fill])';
         document.querySelectorAll(pathSelector).forEach(path => {
             path.setAttribute('data-fill', path.getAttribute('fill'));
             path.setAttribute('fill', '#0072B1');
@@ -176,49 +171,51 @@ function updatePage() {
 
         const popup = document.querySelector('[data-sdui-screen$="PremiumUpsellModal"]');
         if (popup) {
-            document.querySelectorAll('[data-sdui-screen$="PremiumUpsellModal"] svg path:not([data-replaced])').forEach(path => {
+            popup.querySelectorAll('svg path[fill]:not([data-fill])').forEach(path => {
+                path.setAttribute('data-fill', path.getAttribute('fill'));
                 path.setAttribute('fill', '#0072B1');
-                path.setAttribute('data-replaced', 'true');
             });
 
-            if (popup.getAttribute('data-replaced')) return;
+            // if (!popup.getAttribute('data-replaced')) {  // only replace once
+            if (popup.matches(':not([data-replaced])')) {
 
-            popup.querySelector('h1').textContent = 'Link with people you know';
-            popup.querySelector('figure + figure img[src$=".svg"]').style.cssText = 'display: none;';
-            popup.querySelector('div + p:has(+ p)').textContent = 'Unpremiumed';
-            popup.querySelector('div + p + p').textContent = 'Free';
-            popup.querySelector('div + p + p').style.cssText += 'color: #0072B1;';
-            let i = 0;
-            const texts = [
-                "See and remember people's name",
-                "Familiar with their faces before meeting them in person",
-                "Connect with people you already know",
-                "Almost everyone else on LinkedIn is linked in",
-            ];
-            popup.querySelectorAll('[role="listitem"] p:first-child').forEach(el => {
-                el.textContent = texts[i];
-                i++;
-            });
-            popup.querySelector('a > span').style.cssText = 'background-color: #0072B1; color: white;';
-            popup.querySelector('a span > span').textContent = 'Link Back In for $0';
-            popup.querySelector('a + div span').textContent = 'Unlimited time for free until changed. Ads are included. No promise on not getting scammed.';
+                popup.querySelector('h1').textContent = 'Link with people you know';
+                popup.querySelector('figure + figure img[src$=".svg"]').style.display = 'none';
+                popup.querySelector('div + p:has(+ p)').textContent = 'Unpremiumed';
+                popup.querySelector('div + p + p').textContent = 'Free';
+                popup.querySelector('div + p + p').style.color = '#0072B1';
 
-            popup.setAttribute('data-replaced', true);
+                const texts = [
+                    "See and remember people's name",
+                    "Familiar with their faces before meeting them in person",
+                    "Connect with people you already know",
+                    "Almost everyone else on LinkedIn is linked in",
+                ];
+                popup.querySelectorAll('[role="listitem"] p:first-child').forEach((el, i) => {
+                    if (i < texts.length) el.textContent = texts[i];
+                });
+                popup.querySelector('a > span').style.backgroundColor = '#0072B1';
+                popup.querySelector('a > span').style.color = 'white';
+                popup.querySelector('a span > span').textContent = 'Link Back In for $0';
+                popup.querySelector('a + div span').textContent = 'Unlimited time for free until changed. Ads are included. No promise on not getting scammed.';
+
+                popup.setAttribute('data-replaced', 'true');
+            }
         }
 
         if (clonedCard) clonedCard.style.display = "none";
 
     } else {
+        // dismiss the premium popup if opened
+        const dialog = document.querySelector('dialog button[aria-label="Dismiss"]');
+        if (dialog) dialog.click();
+
         restoreAllBlurs();
         restoreAllText();
         restorePremium();
         restorePremiumLink();
 
         if (clonedCard) clonedCard.style.display = "block";
-
-
-        const dialog = document.querySelector('dialog button[aria-label="Dismiss"]');
-        if (dialog) dialog.click();
     }
     
     // Calculate current elements on the page
@@ -232,12 +229,15 @@ function updatePage() {
 
     // SMART UPDATE: Only write to storage if the numbers actually changed
     if (currentImgCount !== lastSavedImgCount || currentTextCount !== lastSavedTextCount) {
+        lastSavedImgCount = currentImgCount;
+        lastSavedTextCount = currentTextCount;
+        const enabled = isEnabled;
         
         chrome.storage.local.get(['lifetimeStats', 'lastSessionStats'], (res) => {
             let lifetime = res.lifetimeStats || { imgs: 0, texts: 0 };
             let lastSession = res.lastSessionStats || { imgs: 0, texts: 0 };
 
-            if (isEnabled) {
+            if (enabled) {
                 const newImgs = Math.max(0, currentImgCount - lastSession.imgs);
                 const newTexts = Math.max(0, currentTextCount - lastSession.texts);
 
@@ -246,47 +246,55 @@ function updatePage() {
             }
 
             chrome.storage.local.set({
-                sessionImg: isEnabled ? currentImgCount : 0,
-                sessionText: isEnabled ? currentTextCount : 0,
+                sessionImg: enabled ? currentImgCount : 0,
+                sessionText: enabled ? currentTextCount : 0,
                 lifetimeStats: lifetime,
                 lastSessionStats: { imgs: currentImgCount, texts: currentTextCount }
             });
-
-            // Update our local tracking variables
-            lastSavedImgCount = currentImgCount;
-            lastSavedTextCount = currentTextCount;
         });
     }
-    console.info(`Page updated (${isEnabled}).`);
+    const end = performance.now();
+    console.info(`Page updated (${isEnabled}) in ${(end - start).toFixed(1)}ms${(updateTimer)?', pending next...':'.'}`);
 }
 
 
 
 function clonePremium() {
+    if (clonedCard && document.body.contains(clonedCard)) return;
 
-    const card = document.querySelector(':has( > div > div > div > a[href*="https://www.linkedin.com/premium"] p)');
+    const card = document.querySelector('aside :has( > div > div > div > a[href*="https://www.linkedin.com/premium"] p)');
     if (!card) return;
 
-    const cloned = card.cloneNode(true);
+    // if (!card.matches(':has(a):has(svg > path:nth-child(2)):has(p)')) return;  // check if card has elements
 
-    cloned.setAttribute('id', 'cloned-card');
-    cloned.querySelector('a').removeAttribute('href');
-    cloned.querySelector('a').addEventListener('click', linkOut, true);
-    cloned.querySelector('svg').removeAttribute('id');
-    cloned.querySelector('svg > path:nth-child(1)').setAttribute('fill', '#999999');
-    cloned.querySelector('svg > path:nth-child(2)').setAttribute('fill', '#666666');
-    cloned.querySelector('p:first-child').textContent = "Unlink from all of your connections with LinkedOut";
-    cloned.querySelector('p:last-child').textContent = "Forever for $0";
-    
-    cloned.querySelectorAll('[data-original-text]').forEach(el => {
-        el.removeAttribute('data-original-text');
-    });
+    const cloned = card.cloneNode(true);
+    try {
+        cloned.querySelectorAll('[componentkey]').forEach(el => {
+            el.removeAttribute('componentkey');
+        });
+        cloned.setAttribute('id', 'cloned-card');
+        cloned.querySelector('a').removeAttribute('href');
+        cloned.querySelector('a').addEventListener('click', linkOut, true);
+        cloned.querySelector('svg').removeAttribute('id');
+        cloned.querySelector('svg > path:nth-child(1)').setAttribute('fill', '#999999');
+        cloned.querySelector('svg > path:nth-child(2)').setAttribute('fill', '#666666');
+        cloned.querySelector('p:first-child').textContent = "Unlink from all of your connections with LinkedOut";
+        cloned.querySelector('p:last-child').textContent = "Forever for $0";
+        
+        cloned.querySelectorAll('[data-original-text]').forEach(el => {
+            el.removeAttribute('data-original-text');
+        });
+    } catch (e) {
+        console.info('Premium Card does not match?');
+        return;
+    }
 
     if (isEnabled) cloned.style.display = "none";
 
     card.after(cloned);
 
     clonedCard = cloned;
+    console.info('Premium Card cloned.');
 }
 
 function premiumLinkListener(event) {
@@ -307,8 +315,7 @@ function restorePremiumLink() {
 }
 
 function restorePremium() {
-
-    const pathSelector = 'svg[id*="premium-chip"] > path';
+    const pathSelector = 'svg[id*="premium-chip"] > path[data-fill]';
     document.querySelectorAll(pathSelector).forEach(path => {
         path.setAttribute('fill', path.getAttribute('data-fill'));
         path.removeAttribute('data-fill');
@@ -317,20 +324,17 @@ function restorePremium() {
 
 function restoreAllBlurs() {
     document.querySelectorAll('img[data-blurred="true"]').forEach(img => {
-        img.style.filter = 'none';
+        img.style.filter = '';
         img.removeAttribute('data-blurred');
     });
 }
 
 function replaceText(selectors, replacementText) {
-    const combinedSelector = selectors.join(':not([data-original-text]), ');
+    const notReplaced = selectors.map(s => `${s}:not([data-original-text])`).join(', ');
 
-    document.querySelectorAll(combinedSelector).forEach(el => {
-        // Only replace if we haven't already saved the original
-        if (!el.hasAttribute('data-original-text')) {
-            el.setAttribute('data-original-text', el.textContent);
-            el.textContent = replacementText;
-        }
+    document.querySelectorAll(notReplaced).forEach(el => {
+        el.setAttribute('data-original-text', el.textContent);
+        el.textContent = replacementText;
     });
 }
 
@@ -352,12 +356,36 @@ function checkStoredState() {
     });
 }
 
+
+let updateTimer = null;
+let updatePending = false;
+
 function init() {
     checkStoredState();
+    const observer = new MutationObserver((mutations) => {
+        if (!isValidContext()) {
+            observer.disconnect();
+            clearTimeout(updateTimer);
+            return;
+        }
+        // Ignore page update from video player
+        if (mutations.every(m => m.target.closest?.('[data-vjs-player]'))) return;
 
-    // B. Start observing for future changes
-    const observer = new MutationObserver(() => {
-        if (isEnabled) updatePage();
+        if (updateTimer) {
+            updatePending = true;
+            return;
+        }
+        clonePremium();
+        updatePage();
+        
+        updateTimer = setTimeout(() => {
+            updateTimer = null;
+            if (updatePending && isValidContext()) {
+                updatePending = false;
+                clonePremium();
+                updatePage();
+            }
+        }, 150);
     });
     observer.observe(document.body, { childList: true, subtree: true });
 
@@ -369,8 +397,6 @@ function init() {
     });
 
     console.info("Initialized.");
-
-    setTimeout(clonePremium, 2000);
 }
 
 if (document.readyState === 'loading') {
@@ -386,7 +412,7 @@ function storedStateListener() {
     // Listen for storage changes instead of direct runtime tab messages
     chrome.storage.onChanged.addListener((changes, areaName) => {
         if (areaName === 'local' && changes.isEnabled) {
-            isEnabled = changes.isEnabled.newValue;
+            isEnabled = Boolean(changes.isEnabled.newValue);
             updatePage();
         }
     });
