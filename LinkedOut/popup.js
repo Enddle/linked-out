@@ -7,8 +7,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const ena = result.isEnabled || false;
 
         toggle.checked = !ena;
-        updateSwitchLabel(toggle.checked);  // update label
-        // chrome.runtime.sendMessage({ action: "updateIcon", isEnabled: ena });  // update icon
+        updateSwitchLabel(label, toggle.checked);  // update label
     });
 
     // Listen for the toggle change
@@ -18,28 +17,28 @@ document.addEventListener('DOMContentLoaded', () => {
         chrome.storage.local.set({ isEnabled: ena });  // save state
 
         updateSwitchLabel(toggle.checked);  // update label
-        // chrome.runtime.sendMessage({ action: "updateIcon", isEnabled: ena });  // update icon
     });
 
-    sImg = document.getElementById('sessionImg');
-    sText = document.getElementById('sessionText');
-    lImg = document.getElementById('lifetimeImg');
-    lText = document.getElementById('lifetimeText');
+    sFaces = document.getElementById('sessionFaces');
+    sNames = document.getElementById('sessionNames');
+    lFaces = document.getElementById('lifetimeFaces');
+    lNames = document.getElementById('lifetimeNames');
 });
 
-function updateSwitchLabel(on) {
-    switchLabel.innerHTML = on ? 'Linked In' : 'Linked Out';
+function updateSwitchLabel(label, on) {
+    label.innerHTML = on ? 'Linked In' : 'Linked Out';
 }
 
-let sImg, sText, lImg, lText;
+let sFaces, sNames, lFaces, lNames;
 
 // Function to fetch and display stats directly from Chrome's database
 function displayStats() {
-    chrome.storage.local.get(['sessionImg', 'sessionText', 'lifetimeStats'], (res) => {
-        if (sImg) sImg.textContent = res.sessionImg || 0;
-        if (sText) sText.textContent = res.sessionText || 0;
-        if (lImg) lImg.textContent = res.lifetimeStats?.imgs || 0;
-        if (lText) lText.textContent = res.lifetimeStats?.texts || 0;
+    chrome.storage.local.get(['sessionStats', 'lifetimeStats'], (res) => {
+        if (sFaces) sFaces.textContent = res.sessionStats?.faces || 0;
+        if (sNames) sNames.textContent = res.sessionStats?.names || 0;
+        if (lFaces) lFaces.textContent = res.lifetimeStats?.faces || 0;
+        if (lNames) lNames.textContent = res.lifetimeStats?.names || 0;
+        console.log(`Stats read from storage: ${res.sessionStats?.faces}, ${res.sessionStats?.names}, ${res.lifetimeStats?.faces}, ${res.lifetimeStats?.names}`);
     });
 }
 

@@ -1,8 +1,10 @@
 let isEnabled = false;
 
-// Variables to prevent spamming Chrome's storage
-let lastSavedImgCount = -1;
-let lastSavedTextCount = -1;
+let lastSavedFaceCount = -1;
+let lastSavedNameCount = -1;
+let pendingFaces = 0;
+let pendingNames = 0;
+let isSavingStats = false;
 
 let clonedCard;
 
@@ -16,16 +18,13 @@ function updatePage() {
         
         // blur pictures
 
-        const imgSelectors = [
-            'img[src*="profile"]:not([src*="background"]):not([src*="treasury"])',
+        blurImage([
+            'img[src*="profile"]:not([src*="background"]):not([src*="treasury"])'
+        ], true);
+        blurImage([
             'img[src*="company"]:not([src*="background"])',
             'img[src*="group"]',
-        ];
-        const imgFiltered = imgSelectors.map(s => `${s}:not([data-blurred="true"])`).join(', ');
-        document.querySelectorAll(imgFiltered).forEach(img => {
-            img.style.filter = 'blur(4px)';
-            img.setAttribute('data-blurred', 'true');
-        });
+        ]);
 
         // replace text
         
@@ -35,15 +34,16 @@ function updatePage() {
             'a[href*="/in/"]:not(:has(figure)) p[style] span',  // (Feed: post) posting user name
             '[aria-label^=View][aria-label*=profile] > strong',  // (Feed: post / repost) mentioning names
             '[data-testid*="FeedType_MAIN_FEED_"] a[href*="/in/"] > div > div:nth-child(1) p > span:not([class])',  // Feed: post reply threads user
-        ], "Someone");
+        ], "Someone", true);
         replaceText([
             'div[aria-label$=" profile picture"] + div > div:nth-child(1) p',  // (Network) first line below a profile pic
             'div[aria-label^=" open to"] + div > div:nth-child(1) p',  // (Network) first line below a profile pic
             '[componentkey*="FeedType_MAIN_FEED_"] a[href*="/in/"] div:has(> div > figure > img[alt*=profile]) + div > :nth-child(1) p > span',  // Feed: recommended: first line on the right of a profile pic
-            '[role="toolbar"] figure + div > p',  // Profile toolbar name=
+            '[role="toolbar"] figure + div > p',  // Profile toolbar name
+            '[id*=actorPreviewContent] figure:has(img[src*=photo]) + div p[componentkey]',  // Floating Card: name next to profile img
             '[id*=actorPreviewContent] > div > div > div:nth-child(1) a[href*="/in/"] p',  // Floating Card: name
             '[id*=actorPreviewContent] a[href*="/search/"] strong',  // Floating Card: mutual connection names
-        ], "Someone");
+        ], "Someone", true);
         replaceText([
             '.discover-person-follow-card__name',  // Discover-hub: people card: name
             'div[componentkey*=Topcard] div > h2',  // Profile: top card: name
@@ -53,7 +53,7 @@ function updatePage() {
             'a[href*="/in/"] figure:has(img[src*="profile"]) + div > p[style] > span[role=link]',  // (Search page)
             'div[data-sdui-screen$="SearchResultsPeople"] ul + div span span[role=link]:not(:last-child)',  // Search page: mutual connection names
             '#ConnectionsPage_ConnectionsListHeader + div a[href*="/in/"] > div > p',  // Connection page: name
-        ], "Someone");
+        ], "Someone", true);
 
 
         replaceText([
@@ -219,44 +219,52 @@ function updatePage() {
 
         if (clonedCard) clonedCard.style.display = "block";
     }
-    
-    // Calculate current elements on the page
-    const currentImgCount = document.querySelectorAll('img[data-blurred="true"]').length;
-    const currentTextCount = document.querySelectorAll('[data-original-text]').length;
 
-    // TEST OUTPUT
-    // console.info(`img: ${currentImgCount}, text: ${currentTextCount}`);
+    saveCountings();
 
-    if (!isValidContext()) return;
-
-    // SMART UPDATE: Only write to storage if the numbers actually changed
-    if (currentImgCount !== lastSavedImgCount || currentTextCount !== lastSavedTextCount) {
-        lastSavedImgCount = currentImgCount;
-        lastSavedTextCount = currentTextCount;
-        const enabled = isEnabled;
-        
-        chrome.storage.local.get(['lifetimeStats', 'lastSessionStats'], (res) => {
-            let lifetime = res.lifetimeStats || { imgs: 0, texts: 0 };
-            let lastSession = res.lastSessionStats || { imgs: 0, texts: 0 };
-
-            if (enabled) {
-                const newImgs = Math.max(0, currentImgCount - lastSession.imgs);
-                const newTexts = Math.max(0, currentTextCount - lastSession.texts);
-
-                lifetime.imgs += newImgs;
-                lifetime.texts += newTexts;
-            }
-
-            chrome.storage.local.set({
-                sessionImg: enabled ? currentImgCount : 0,
-                sessionText: enabled ? currentTextCount : 0,
-                lifetimeStats: lifetime,
-                lastSessionStats: { imgs: currentImgCount, texts: currentTextCount }
-            });
-        });
-    }
     const end = performance.now();
     console.info(`Page updated (${isEnabled}) in ${(end - start).toFixed(1)}ms${(updateTimer)?', pending next...':'.'}`);
+}
+
+function saveCountings() {
+    if (isSavingStats || !isValidContext()) return;
+
+    const sessionFaces = isEnabled ? document.querySelectorAll('img[data-counted="face"]').length : 0;
+    const sessionNames = isEnabled ? document.querySelectorAll('[data-counted="name"]').length : 0;
+    const hasDelta = pendingFaces > 0 || pendingNames > 0;
+    const sessionChanged = sessionFaces !== lastSavedFaceCount || sessionNames !== lastSavedNameCount;
+
+    if (!hasDelta && !sessionChanged) return;
+    
+    console.info(`Saving ${pendingFaces} faces, ${pendingNames} names...`);
+
+    const addFaces = pendingFaces;
+    const addNames = pendingNames;
+    pendingFaces = 0;
+    pendingNames = 0;
+    isSavingStats = true;
+
+    chrome.storage.local.get(['lifetimeStats'], (res) => {
+        if (!isValidContext()) {
+            isSavingStats = false;
+            return;
+        }
+        
+        const ss = { faces: sessionFaces, names: sessionNames };
+        const ls = res.lifetimeStats || { faces: 0, names: 0 };
+        ls.faces += addFaces;
+        ls.names += addNames;
+
+        chrome.storage.local.set({
+            sessionStats: ss,
+            lifetimeStats: ls,
+        }, () => {
+            isSavingStats = false;
+            lastSavedFaceCount = sessionFaces;
+            lastSavedNameCount = sessionNames;
+            saveCountings(); // Save any changes that arrived during saving
+        });
+    });
 }
 
 
@@ -331,12 +339,30 @@ function restoreAllBlurs() {
     });
 }
 
-function replaceText(selectors, replacementText) {
+
+function blurImage(selectors, count = false) {
+    const notBlurred = selectors.map(s => `${s}:not([data-blurred="true"])`).join(', ');
+
+    document.querySelectorAll(notBlurred).forEach(img => {
+        img.style.filter = 'blur(4px)';
+        img.setAttribute('data-blurred', 'true');
+        if (count && !img.hasAttribute('data-counted')) {
+            img.setAttribute('data-counted', 'face');
+            pendingFaces++;
+        }
+    });
+}
+
+function replaceText(selectors, replacementText, count = false) {
     const notReplaced = selectors.map(s => `${s}:not([data-original-text])`).join(', ');
 
     document.querySelectorAll(notReplaced).forEach(el => {
         el.setAttribute('data-original-text', el.textContent);
         el.textContent = replacementText;
+        if (count && !el.hasAttribute('data-counted')) {
+            el.setAttribute('data-counted', 'name');
+            pendingNames++;
+        }
     });
 }
 
