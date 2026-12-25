@@ -17,7 +17,7 @@ function updatePage() {
         // blur pictures
 
         const imgSelectors = [
-            'img[src*="profile"]:not([src*="background"])',
+            'img[src*="profile"]:not([src*="background"]):not([src*="treasury"])',
             'img[src*="company"]:not([src*="background"])',
             'img[src*="group"]',
         ];
@@ -38,18 +38,18 @@ function updatePage() {
         ], "Someone");
         replaceText([
             'div[aria-label$=" profile picture"] + div > div:nth-child(1) p',  // (Network) first line below a profile pic
-            'div[aria-label$=" open to work"] + div > div:nth-child(1) p',  // (Network) first line below a profile pic
+            'div[aria-label^=" open to"] + div > div:nth-child(1) p',  // (Network) first line below a profile pic
             '[componentkey*="FeedType_MAIN_FEED_"] a[href*="/in/"] div:has(> div > figure > img[alt*=profile]) + div > :nth-child(1) p > span',  // Feed: recommended: first line on the right of a profile pic
-            '[role="toolbar"] figure + div > p',  // Profile toolbar name
-            // '[data-floating-ui-portal] p:not(:has(*)):first-child[componentkey]',  // Floating Card: name
-            '[data-floating-ui-portal] figure:has(img[src*=photo]) + div p[componentkey]',  // Floating Card: name
-            '[data-floating-ui-portal] a[href*="/search/"] strong',  // Floating Card: mutual connection names
+            '[role="toolbar"] figure + div > p',  // Profile toolbar name=
+            '[id*=actorPreviewContent] > div > div > div:nth-child(1) a[href*="/in/"] p',  // Floating Card: name
+            '[id*=actorPreviewContent] a[href*="/search/"] strong',  // Floating Card: mutual connection names
         ], "Someone");
         replaceText([
             '.discover-person-follow-card__name',  // Discover-hub: people card: name
             'div[componentkey*=Topcard] div > h2',  // Profile: top card: name
             'div[componentkey*=Topcard] a[href*="/search/results/people/"] strong',  // Profile: top card: link to search mutual connections
-            'figure:has(svg[id^="person-accent"]) + div p[style] > span',  // (Profile) next to people
+            'figure:has(svg[id^="person-accent"]) + div p[style] > span',  // Profile: top card: link to search mutual connections
+            '[id^="ProfilePostConnectDrawer"] figure:has(svg[id^="person-accent"]) + div > div:nth-child(1) p > span',  // Profile: people also follow
             'a[href*="/in/"] figure:has(img[src*="profile"]) + div > p[style] > span[role=link]',  // (Search page)
             'div[data-sdui-screen$="SearchResultsPeople"] ul + div span span[role=link]:not(:last-child)',  // Search page: mutual connection names
             '#ConnectionsPage_ConnectionsListHeader + div a[href*="/in/"] > div > p',  // Connection page: name
@@ -71,9 +71,10 @@ function updatePage() {
         ], "others you know know them");
         replaceText([
             'div[data-sdui-screen$="SearchResultsPeople"] ul + div > div:nth-child(2) span span[role=link]:last-child',  // Search page: followers
+            '[id^="ProfilePostConnectDrawer"] figure:has(svg[id^="person-accent"]) + div > div:nth-child(3) p > span',  // Profile: people also follow
         ], "many followers");
         replaceText([
-            '[componentkey*="PreviewContent"] div > div > figure + p',  // Floating Card: connections
+            '[id*=actorPreviewContent] div > div > figure + p',  // Floating Card: connections
         ], "Some connections with you");
 
 
@@ -94,12 +95,12 @@ function updatePage() {
             'figure:has(svg[id^="company-accent"]) + div p > span:has(span) span:not([class])',  // (Profile: following) next to company
             'a[href*="/school/"] p[style]:not(:has(*))',  // (Feed: promotion) school name in a link
             'a[href*="/in/"] figure:has(img[src*="profile"]) + div > p[style] + div + div p > span',  // (Search page) location
-            '[data-floating-ui-portal] figure:has(img[src*=company]) + div > a > p',  // Floating Card company
+            '[id*=actorPreviewContent] figure:has(img[src*=company]) + div > a > p',  // Floating Card company
         ], "Somewhere");
 
 
         replaceText([
-            '[data-floating-ui-portal] figure:has(img[src*=company]) + div > div > p > span',  // Floating Card company slogan
+            '[id*=actorPreviewContent] figure:has(img[src*=company]) + div > div > p > span',  // Floating Card company slogan
         ], "Some Slogan.");
         replaceText([
             '.member-insights__reason'  // Discover-hub
@@ -129,11 +130,12 @@ function updatePage() {
             'div[aria-label$=" profile picture"] + div > div:nth-child(2) p span',  // (Network) first line below a profile pic
             'div[aria-label$=" open to work"] + div > div:nth-child(2) p span',  // (Network) first line below a profile pic
             'span.discover-person-follow-card__occupation',  // Discover-hub: people card: title
-            '[data-floating-ui-portal] div:has(figure img[src*=photo]) + div > div > p',  // Floating Card position
+            '[id*=actorPreviewContent] > div > div > div:nth-child(1) div div:has(a[href*="/in/"]) + div > p > span',  // Floating Card position
         ], "Someone at Somewhere");
         replaceText([
             'div[componentkey*=Topcard] div:has(> div > div > h2) + p',  // Profile: top card: occupation
             'div[componentkey*=Topcard] div:has(> div > div > a[componentkey^="ProfileVerification"]) + p',  // Profile: top card verified: occupation
+            '[id^="ProfilePostConnectDrawer"] figure:has(svg[id^="person-accent"]) + div > div:nth-child(2) p > span',  // Profile: people also follow
             'figure:has(svg[id^="person-accent"]) + div > div:has(p[style]) + div p > span',  // (Profile) next to person
             'a[href*="/in/"] figure:has(img[src*="profile"]) + div > p[style] + div p > span',  // (Search page)
             '#ConnectionsPage_ConnectionsListHeader + div a[href*="/in/"] > div > p + div > p',  // Connection page: position
